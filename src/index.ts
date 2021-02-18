@@ -1,10 +1,5 @@
-/**
- * Hive URI Signing Protocol
- * @author Johan Nordberg <johan@steemit.com>
- */
-
 // Only used for typings, no code is pulled in.
-import {Operation, Transaction} from 'dsteem'
+import {Operation, Transaction} from '@hiveio/dhive'
 
 // Assumes node.js if any of the utils needed are missing.
 if (typeof URL === 'undefined') {
