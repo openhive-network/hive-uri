@@ -249,6 +249,6 @@ export function encodeOp(op: Operation, params: Parameters = {}) {
 }
 
 /** Encodes several Hive operations to a hive: URI. */
-export function encodeOps(ops: Operation, params: Parameters = {}) {
+export function encodeOps(ops: Operation[], params: Parameters = {}) {
     return `hive://sign/ops/${ encodeJson(ops) }${ encodeParameters(params) }`
 }
