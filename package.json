@@ -1,6 +1,6 @@
 {
   "name": "hive-uri",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Hive URI parser and encoder",
   "license": "MIT",
   "main": "./lib/index",

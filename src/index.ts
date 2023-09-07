@@ -9,16 +9,16 @@ if (typeof URLSearchParams === 'undefined') {
     global['URLSearchParams'] = require('url').URLSearchParams
 }
 if (typeof btoa === 'undefined') {
-    global['btoa'] = (str) => new Buffer(str, 'binary').toString('base64')
+    global['btoa'] = (str) => Buffer.from(str, 'binary').toString('base64')
 }
 if (typeof atob === 'undefined') {
-    global['atob'] = (str) => new Buffer(str, 'base64').toString('binary')
+    global['atob'] = (str) => Buffer.from(str, 'base64').toString('binary')
 }
 
 /// URL-safe Base64 encoding and decoding.
 const B64U_LOOKUP = {'/': '_', '_': '/', '+': '-', '-': '+', '=': '.', '.': '='}
-const b64uEnc = (str) => btoa(str).replace(/(\+|\/|=)/g, (m) => B64U_LOOKUP[m])
-const b64uDec = (str) => atob(str.replace(/(-|_|\.)/g, (m) => B64U_LOOKUP[m]))
+const b64uEnc = (str) => btoa(unescape(encodeURIComponent(str))).replace(/(\+|\/|=)/g, (m) => B64U_LOOKUP[m])
+const b64uDec = (str) => decodeURIComponent(escape(atob(str.replace(/(-|_|\.)/g, (m) => B64U_LOOKUP[m]))))
 
 /**
  * Protocol parameters.
@@ -202,7 +202,7 @@ export interface TransactionConfirmation {
     txn?: number
 }
 
-const CALLBACK_RESOLVE_PATTERN = /({{(sig|id|block|txn)}})/g
+const CALLBACK_RESOLVE_PATTERN = /({{(sig|id|block|txn|data)}})/g
 
 /**
  * Resolves template vars in a callback url.
