@@ -26,10 +26,12 @@ const b64uDec = (str) => decodeURIComponent(escape(atob(str.replace(/(-|_|\.)/g,
 export interface Parameters {
     /** Requested signer. */
     signer?: string
-    /** Redurect uri. */
+    /** Redirect uri. */
     callback?: string
     /** Whether to just sign the transaction. */
     no_broadcast?: boolean
+    /** Authority required to sign, posting, active, etc. */
+    authority?: string
 }
 
 /**
@@ -50,7 +52,7 @@ export interface DecodeResult {
      * Decoded transaction. May have placeholders, use {@link resolve} to
      * resolve them into a signable transaction.
      */
-    tx: UnresolvedTransaction
+    tx: UnresolvedTransaction | any
     /**
      * Decoded protocol parameters.
      */
@@ -81,7 +83,7 @@ export function decode(hiveUrl: string): DecodeResult {
         error.message = `Invalid payload: ${ error.message }`
         throw error
     }
-    let tx: UnresolvedTransaction
+    let tx: UnresolvedTransaction | any
     switch (type) {
         case 'tx':
             tx = payload
@@ -99,6 +101,9 @@ export function decode(hiveUrl: string): DecodeResult {
             break
         // case 'transfer':
         // case 'follow':
+        case 'msg':
+            tx = payload
+            break
         default:
             throw new Error(`Invalid signing action '${ type }'`)
     }
@@ -108,6 +113,9 @@ export function decode(hiveUrl: string): DecodeResult {
     }
     if (url.searchParams.has('nb')) {
         params.no_broadcast = true
+    }
+    if (url.searchParams.has('a')) {
+        params.authority = url.searchParams.get('a')!
     }
     if (url.searchParams.has('s')) {
         params.signer = url.searchParams.get('s')!
@@ -125,7 +133,7 @@ export interface ResolveOptions {
     ref_block_prefix: number
     /** The date string used to fill in the `__expiration` placeholder. */
     expiration: string,
-    /** List of account names avialable as signers. */
+    /** List of account names available as signers. */
     signers: string[]
     /** Preferred signer if none is explicitly set in params. */
     preferred_signer: string
@@ -184,7 +192,7 @@ export function resolveTransaction(utx: UnresolvedTransaction, params: Parameter
                 return val
         }
     }
-    let tx = walk(utx) as Transaction
+    const tx = walk(utx) as Transaction
     return {signer, tx}
 }
 
@@ -200,6 +208,8 @@ export interface TransactionConfirmation {
     block?: number
     /** Transaction index in block. */
     txn?: number
+    /** arbitrary data */
+    data?: any
 }
 
 const CALLBACK_RESOLVE_PATTERN = /({{(sig|id|block|txn|data)}})/g
@@ -222,6 +232,9 @@ function encodeParameters(params: Parameters) {
     }
     if (params.signer) {
         out.set('s', params.signer)
+    }
+    if (params.authority) {
+        out.set('a', params.authority)
     }
     if (params.callback) {
         out.set('cb', b64uEnc(params.callback))
