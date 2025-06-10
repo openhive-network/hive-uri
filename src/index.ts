@@ -252,3 +252,8 @@ export function encodeOp(op: Operation, params: Parameters = {}) {
 export function encodeOps(ops: Operation[], params: Parameters = {}) {
     return `hive://sign/ops/${ encodeJson(ops) }${ encodeParameters(params) }`
 }
+
+/** Encodes arbitrary message to a hive: URI. */
+export function encodeMsg(msg: any, params: Parameters = {}) {
+    return `hive://sign/msg/${ encodeJson(msg) }${ encodeParameters(params) }`
+}
