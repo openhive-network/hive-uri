@@ -1,8 +1,7 @@
 // Only used for typings, no code is pulled in.
 import { Operation, Transaction } from "@hiveio/dhive";
-import URLParse from "url-parse";
+import * as URLParse from "url-parse";
 // Assumes node.js if any of the utils needed are missing.
-
 if (typeof btoa === "undefined") {
   global["btoa"] = (str) => Buffer.from(str, "binary").toString("base64");
 }
@@ -116,18 +115,29 @@ export function decode(hiveUrl: string): DecodeResult {
     default:
       throw new Error(`Invalid signing action '${type}'`);
   }
+  const queryParams = Object.fromEntries(
+    url.query
+      .substring(1) // remove leading '?'
+      .split("&")
+      .filter(Boolean)
+      .map((param) => {
+        const [key, value = ""] = param.split("=");
+        return [decodeURIComponent(key), decodeURIComponent(value)];
+      })
+  );
+
   const params: Parameters = {};
-  if (url.searchParams.has("cb")) {
-    params.callback = b64uDec(url.searchParams.get("cb")!);
+  if (queryParams.cb) {
+    params.callback = b64uDec(queryParams.cb);
   }
-  if (url.searchParams.has("nb")) {
+  if (queryParams.nb !== undefined) {
     params.no_broadcast = true;
   }
-  if (url.searchParams.has("a")) {
-    params.authority = url.searchParams.get("a")!;
+  if (queryParams.a) {
+    params.authority = queryParams.a;
   }
-  if (url.searchParams.has("s")) {
-    params.signer = url.searchParams.get("s")!;
+  if (queryParams.s) {
+    params.signer = queryParams.s;
   }
   return { tx, params };
 }
