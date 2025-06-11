@@ -35,10 +35,12 @@ const b64uDec = (str) =>
 export interface Parameters {
   /** Requested signer. */
   signer?: string;
-  /** Redurect uri. */
+  /** Redirect uri. */
   callback?: string;
   /** Whether to just sign the transaction. */
   no_broadcast?: boolean;
+  /** Authority required to sign, posting, active, etc. */
+  authority?: string;
 }
 
 /**
@@ -59,7 +61,7 @@ export interface DecodeResult {
    * Decoded transaction. May have placeholders, use {@link resolve} to
    * resolve them into a signable transaction.
    */
-  tx: UnresolvedTransaction;
+  tx: UnresolvedTransaction | any;
   /**
    * Decoded protocol parameters.
    */
@@ -90,7 +92,7 @@ export function decode(hiveUrl: string): DecodeResult {
     error.message = `Invalid payload: ${error.message}`;
     throw error;
   }
-  let tx: UnresolvedTransaction;
+  let tx: UnresolvedTransaction | any;
   switch (type) {
     case "tx":
       tx = payload;
@@ -108,6 +110,9 @@ export function decode(hiveUrl: string): DecodeResult {
       break;
     // case 'transfer':
     // case 'follow':
+    case "msg":
+      tx = payload;
+      break;
     default:
       throw new Error(`Invalid signing action '${type}'`);
   }
@@ -117,6 +122,9 @@ export function decode(hiveUrl: string): DecodeResult {
   }
   if (url.searchParams.has("nb")) {
     params.no_broadcast = true;
+  }
+  if (url.searchParams.has("a")) {
+    params.authority = url.searchParams.get("a")!;
   }
   if (url.searchParams.has("s")) {
     params.signer = url.searchParams.get("s")!;
@@ -134,7 +142,7 @@ export interface ResolveOptions {
   ref_block_prefix: number;
   /** The date string used to fill in the `__expiration` placeholder. */
   expiration: string;
-  /** List of account names avialable as signers. */
+  /** List of account names available as signers. */
   signers: string[];
   /** Preferred signer if none is explicitly set in params. */
   preferred_signer: string;
@@ -197,7 +205,7 @@ export function resolveTransaction(
         return val;
     }
   };
-  let tx = walk(utx) as Transaction;
+  const tx = walk(utx) as Transaction;
   return { signer, tx };
 }
 
@@ -213,6 +221,8 @@ export interface TransactionConfirmation {
   block?: number;
   /** Transaction index in block. */
   txn?: number;
+  /** arbitrary data */
+  data?: any;
 }
 
 const CALLBACK_RESOLVE_PATTERN = /({{(sig|id|block|txn|data)}})/g;
@@ -233,6 +243,7 @@ function encodeParameters(params: Parameters) {
   if (params.no_broadcast) parts.push("nb=");
   if (params.signer) parts.push("s=" + params.signer);
   if (params.callback) parts.push("cb=" + b64uEnc(params.callback));
+  if (params.authority) parts.push("a=" + params.authority);
   return parts.length ? "?" + parts.join("&") : "";
 }
 
@@ -254,4 +265,9 @@ export function encodeOp(op: Operation, params: Parameters = {}) {
 /** Encodes several Hive operations to a hive: URI. */
 export function encodeOps(ops: Operation[], params: Parameters = {}) {
   return `hive://sign/ops/${encodeJson(ops)}${encodeParameters(params)}`;
+}
+
+/** Encodes arbitrary message to a hive: URI. */
+export function encodeMsg(msg: any, params: Parameters = {}) {
+  return `hive://sign/msg/${encodeJson(msg)}${encodeParameters(params)}`;
 }

@@ -95,6 +95,8 @@ Actions
     As above but constructs a transaction around the operation before signing.
   * `hive://sign/ops/<base64u(JSON-encoded op array)>`
     As above but allows multiple operations as an array.
+  * `hive://sign/msg/<base64u(JSON-encoded message)>`
+    Sign an arbitrary messages with given authority.
   * `hive://sign/<operation_name>[/operation_params..]`
     Action aliases, see the "Specialized actions" section for more info.
 
@@ -120,6 +122,8 @@ Params are global to all actions and encoded as query string params.
 
   * `cb` (callback) - Base64u encoded url that will be redirected to when the transaction has been signed. The url also allows some templating, see the callback section below for more info.
 
+  * `a` (authority) - Preferred signing authority.
+
 Params uses short names to save space in encoded URIs.
 
 
@@ -136,6 +140,7 @@ Callback template params:
   * `id` - Hex-encoded string containing the 20-byte transaction hash*
   * `block` - The block number the transaction was included in*
   * `txn` - The block transaction index*
+  * `data` - Arbitrary message/data
 
 *Will not be available if the `nb` param was set for the action.
 
